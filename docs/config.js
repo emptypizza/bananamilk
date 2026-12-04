@@ -2,55 +2,32 @@
   "use strict";
 
   const here = new URL(".", document.currentScript.src);
-  const storageKey = "notebook-invitation:" + here.pathname;
+  const unlockEndpoint = "https://notebook-entry-bananamilk.ourleeds.chatgpt.site/unlock";
   const validSeed = (value) => typeof value === "string" && /^[\w-]{43}$/.test(value);
   const decode = (value) => Uint8Array.from(atob(value), (c) => c.charCodeAt(0));
-  const remember = document.getElementById("remember");
-  const trustOption = document.getElementById("trust-option");
-  let invite = null;
 
-  function storedInvite() {
-    try {
-      const value = sessionStorage.getItem(storageKey);
-      return validSeed(value) ? value : null;
-    } catch {
-      return null;
+  function clearLegacyFragment() {
+    if (new URLSearchParams(location.hash.slice(1)).has("invite")) {
+      history.replaceState(null, "", location.pathname + location.search);
     }
   }
 
-  function savePreference(enabled) {
-    try {
-      if (enabled && invite) sessionStorage.setItem(storageKey, invite);
-      else sessionStorage.removeItem(storageKey);
-    } catch {
-      // Storage can be unavailable in private browsing.
+  clearLegacyFragment();
+  window.addEventListener("hashchange", clearLegacyFragment);
+  try {
+    sessionStorage.removeItem("notebook-invitation:" + here.pathname);
+  } catch {
+    // Storage can be unavailable in private browsing.
+  }
+
+  // Older Pages HTML restricted requests to the same origin.
+  if (document.getElementById("trust-option")) {
+    const fresh = new URL(location.href);
+    if (!fresh.searchParams.has("page-version")) {
+      fresh.searchParams.set("page-version", "2");
+      location.replace(fresh.href);
     }
-    remember.defaultChecked = Boolean(invite && storedInvite() === invite);
-    remember.checked = remember.defaultChecked;
   }
-
-  function takeInvitation() {
-    const params = new URLSearchParams(location.hash.slice(1));
-    if (!params.has("invite")) return false;
-    const value = params.get("invite");
-    history.replaceState(null, "", location.pathname + location.search);
-    invite = validSeed(value) ? value : null;
-    savePreference(Boolean(invite && storedInvite() === invite));
-    trustOption.hidden = !invite;
-    return true;
-  }
-
-  invite = storedInvite();
-  remember.defaultChecked = Boolean(invite);
-  trustOption.hidden = !invite;
-  takeInvitation();
-  remember.addEventListener("change", () => {
-    if (!remember.checked) savePreference(false);
-  });
-  window.addEventListener("hashchange", () => {
-    if (takeInvitation()) window.dispatchEvent(new Event("notebookinvitechange"));
-  });
-  window.hasNotebookInvite = () => Boolean(invite);
 
   async function fetchJson(path, options) {
     const response = await fetch(path, {
@@ -74,21 +51,14 @@
   }
 
   window.openNotebook = async (pin, signal) => {
-    if (!invite) throw Object.assign(new Error("Invitation required"), { status: 428 });
-    const seed = invite;
+    const {seed} = await fetchJson(unlockEndpoint, {
+      method: "POST", headers: {"Content-Type": "text/plain;charset=UTF-8", Accept: "application/json"},
+      body: pin, signal,
+    });
+    if (!validSeed(seed)) throw new Error("Invalid unlock response");
     const envelope = await fetchJson(new URL("notebook.enc.json", here), {signal});
-    let notebook;
-    try {
-      notebook = await decrypt(envelope, seed, pin);
-    } catch (error) {
-      if (error.name === "OperationError") {
-        throw Object.assign(new Error("Unlock failed"), { status: 401 });
-      }
-      throw error;
-    }
+    const notebook = await decrypt(envelope, seed, pin);
     signal.throwIfAborted();
-    if (seed !== invite) throw new DOMException("Invitation changed", "AbortError");
-    savePreference(remember.checked);
     return notebook;
   };
 })();

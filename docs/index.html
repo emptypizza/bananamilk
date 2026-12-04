@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://notebook-entry-bananamilk.ourleeds.chatgpt.site; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f5f7fa">
@@ -10,8 +10,8 @@
   <meta name="referrer" content="no-referrer">
   <title>사건 수첩</title>
   <link rel="stylesheet" href="./styles.css">
-  <script defer src="./config.js"></script>
-  <script defer src="./app.js"></script>
+  <script defer src="./config.js?v=2"></script>
+  <script defer src="./app.js?v=2"></script>
 </head>
 <body>
   <header class="bar">
@@ -35,7 +35,6 @@
               <input id="pin" type="password" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="notice">
               <button id="reveal" type="button" aria-label="비밀번호 표시" aria-pressed="false">표시</button>
             </div>
-            <div id="trust-option" hidden><label><input id="remember" type="checkbox"> 이 탭에서 초대 링크 기억</label></div>
             <button class="primary" id="submit" type="submit">잠금 해제</button>
             <p class="notice" id="notice" aria-live="polite" role="status"></p>
           </form>

@@ -10,11 +10,6 @@
   const lock = document.getElementById("lock");
   const notice = document.getElementById("notice");
   let pending = null;
-  const inviteMessage = "비공개 초대 링크로 이 수첩을 열어 주세요.";
-
-  function initialNotice() {
-    notice.textContent = window.hasNotebookInvite?.() === false ? inviteMessage : "";
-  }
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -109,7 +104,7 @@
     hidePassword();
     submit.disabled = false;
     submit.textContent = "잠금 해제";
-    initialNotice();
+    notice.textContent = "";
     if (/^#section-\d+$/.test(location.hash)) {
       history.replaceState(null, "", location.pathname + location.search);
     }
@@ -147,11 +142,11 @@
         pin.setAttribute("aria-invalid", "true");
         pin.focus();
       } else if (error?.status === 428) {
-        notice.textContent = inviteMessage;
+        notice.textContent = "이전 버전의 수첩이 열려 있습니다. 페이지를 새로고침해 주세요.";
       } else if (error?.status === 429) {
         notice.textContent = "시도 횟수를 초과했습니다. 잠시 후 다시 시도해 주세요.";
       } else {
-        notice.textContent = "수첩을 열 수 없습니다. 연결을 확인한 뒤 다시 시도해 주세요.";
+        notice.textContent = "수첩을 열 수 없습니다. 연결을 확인하고 새로고침한 뒤 다시 시도해 주세요.";
       }
     } finally {
       if (pending === request) {
@@ -168,9 +163,7 @@
     pin.focus({ preventScroll: true });
   });
   window.addEventListener("pagehide", clearScreen);
-  window.addEventListener("notebookinvitechange", clearScreen);
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) clearScreen();
   });
-  initialNotice();
 })();
