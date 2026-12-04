@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f5f7fa">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>사건 수첩</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./config.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-inner">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>사건 수첩</div>
+      <button class="lock-action quiet" type="button" id="lock" hidden>수첩 잠그기</button>
+    </div>
+  </header>
+  <main>
+    <section class="entry" id="gate" aria-labelledby="entry-title">
+      <div class="entry-card">
+        <div class="cover" aria-hidden="true">
+          <div class="binder"><i class="binder-spine"></i><i class="binder-tab"></i><i class="binder-rule"></i></div>
+        </div>
+        <div class="entry-form">
+          <h1 id="entry-title">수첩 열기</h1>
+          <p class="lead">기록을 열람하려면 비밀번호를 입력해 주세요.</p>
+          <form id="unlock-form" autocomplete="off">
+            <label for="pin">비밀번호</label>
+            <div class="password-row">
+              <input id="pin" type="password" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="notice">
+              <button id="reveal" type="button" aria-label="비밀번호 표시" aria-pressed="false">표시</button>
+            </div>
+            <div id="trust-option" hidden><label><input id="remember" type="checkbox"> 이 탭에서 초대 링크 기억</label></div>
+            <button class="primary" id="submit" type="submit">잠금 해제</button>
+            <p class="notice" id="notice" aria-live="polite" role="status"></p>
+          </form>
+          <noscript><p>이 수첩을 열려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+        </div>
+      </div>
+    </section>
+    <section id="records" class="records" hidden aria-labelledby="record-title"></section>
+  </main>
+</body>
+</html>
